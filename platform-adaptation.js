@@ -64,6 +64,34 @@
     });
   }
 
+  function installAndroidCheckAnimation() {
+    if (document.documentElement.getAttribute("data-platform") !== "android") return;
+
+    var check = document.querySelector("app-constancia #bm.log");
+    if (!check || check.querySelector(".android-check-animation")) return;
+
+    var svgNamespace = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(svgNamespace, "svg");
+    svg.setAttribute("class", "android-check-animation");
+    svg.setAttribute("viewBox", "0 0 64 64");
+    svg.setAttribute("aria-hidden", "true");
+
+    var ring = document.createElementNS(svgNamespace, "circle");
+    ring.setAttribute("class", "android-check-ring");
+    ring.setAttribute("cx", "32");
+    ring.setAttribute("cy", "32");
+    ring.setAttribute("r", "26");
+    ring.setAttribute("pathLength", "1");
+
+    var tick = document.createElementNS(svgNamespace, "path");
+    tick.setAttribute("class", "android-check-tick");
+    tick.setAttribute("d", "M18 33 L28 43 L47 22");
+    tick.setAttribute("pathLength", "1");
+
+    svg.append(ring, tick);
+    check.appendChild(svg);
+  }
+
   function removeManualControls() {
     document.querySelectorAll(".platform-mode-row").forEach(function (row) {
       row.remove();
@@ -74,12 +102,14 @@
     saveMode(detectMode());
     removeManualControls();
     updateReceipt();
+    installAndroidCheckAnimation();
   }
 
   syncDetectedMode();
   var observer = new MutationObserver(function () {
     removeManualControls();
     updateReceipt();
+    installAndroidCheckAnimation();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", function () {

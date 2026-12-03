@@ -1,5 +1,22 @@
 html[data-platform="android"] app-constancia #recibo-content {
   padding-top: 4vh !important;
+  transform-origin: center top !important;
+  animation: android-voucher-rise 1.35s cubic-bezier(.16, 1, .3, 1) both !important;
+}
+
+@keyframes android-voucher-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(50vh);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(-.7vh);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 html[data-platform="android"] app-constancia #bm.log {
@@ -7,12 +24,52 @@ html[data-platform="android"] app-constancia #bm.log {
   width: 7.2vh !important;
   height: 7.2vh !important;
   margin-bottom: .8vh !important;
-  background: url('/assets/check-android.png') center / 9.6vh 7.2vh no-repeat !important;
-  animation: iphone-check-enter .72s cubic-bezier(.22, 1, .36, 1) both !important;
+  overflow: visible !important;
+  background: none !important;
+  animation: none !important;
 }
 
-html[data-platform="android"] app-constancia #bm.log > * {
+html[data-platform="android"] app-constancia #bm.log > *:not(.android-check-animation) {
   visibility: hidden !important;
+}
+
+html[data-platform="android"] app-constancia .android-check-animation {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+  visibility: visible !important;
+}
+
+html[data-platform="android"] app-constancia .android-check-ring,
+html[data-platform="android"] app-constancia .android-check-tick {
+  fill: none !important;
+  stroke: #e87500 !important;
+  stroke-width: 4 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  stroke-dasharray: 1 !important;
+  stroke-dashoffset: 1;
+}
+
+html[data-platform="android"] app-constancia .android-check-ring {
+  transform: rotate(-90deg);
+  transform-origin: center;
+  animation: android-check-draw-ring .75s ease-out .12s forwards !important;
+}
+
+html[data-platform="android"] app-constancia .android-check-tick {
+  animation: android-check-draw-tick .45s ease-out .7s forwards !important;
+}
+
+@keyframes android-check-draw-ring {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes android-check-draw-tick {
+  to { stroke-dashoffset: 0; }
 }
 
 html[data-platform="android"] app-constancia #bm + span {
@@ -202,8 +259,12 @@ html[data-platform="iphone"] app-constancia #recibo-content > div > button:last-
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html[data-platform="android"] app-constancia #recibo-content,
+  html[data-platform="android"] app-constancia .android-check-ring,
+  html[data-platform="android"] app-constancia .android-check-tick,
   html[data-platform="iphone"] app-constancia #bm.log {
     animation-duration: .01ms !important;
+    animation-delay: 0s !important;
   }
 }
 

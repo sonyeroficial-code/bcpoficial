@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1796319244163,
+  "timestamp": 1796324997830,
   "index": "/index.html",
   "assetGroups": [
     {
@@ -289,11 +289,11 @@
     "/account-summary-v1.js": "a82b8ecde2ffa2b010092dbf46e6facbe137a289",
     "/bank-transfer-flow-v14.js": "ed8b64be0c3e568d07ba6ae641d76c76ff630607",
     "/login-flow.js": "ec38cd264cc674c7a6acd7492c700f706030f8d1",
-    "/index.html": "8b014c278fe25d9c5f16f3e1c520ea58355fa7df",
-    "/platform-adaptation-v14.css": "8a774ec53f7e4c1ca329669967ca572ea93e9827",
+    "/index.html": "356c564f9fe20261ec95c14561e3ffb502c1ad87",
+    "/platform-adaptation-v14.css": "f47e3550b69858d4b23ee30ca8a80833a3f026d8",
     "/tools-classic-v2.css": "1ecf40ca1b30ebbad8676cbd44fcab9ae997ea90",
     "/tools-classic-v1.js": "3e8fb95e7f66b58950b8ee99a4ba5bc6daa22cce",
-    "/platform-adaptation.js": "0bda4263f88676a71de5612741f8b2a3150b0102",
+    "/platform-adaptation.js": "22e400f8a99de4cd8c1ef92277081be64d139573",
     "/main-CBUVXWAX-V2.js": "ade708f020ba04d9b47fcac971b09d7c9a458fcd",
     "/network-shield.js": "4d488dbf1f6661d5d875803442a88b0d1f8c8d57",
     "/qr-scan-flow.js": "0e92c3b9436e1a87922bbf56c71fda967ed8469a",
@@ -312,8 +312,8 @@
     "/assets/iconicsnew/cuenta-soporte.svg": "371944b926e3e4dfb5d0535db4c19a03d879e8ab",
     "/assets/iconicsnew/cuenta-terminos.svg": "8e529caefbbaea61e91e64c0fb6a575374b43295",
     "/firebase-auth.js": "fb7e83bf3443346b4d870982b6a65b904feed417",
-    "/user.html": "8b014c278fe25d9c5f16f3e1c520ea58355fa7df",
-    "/user/index.html": "8b014c278fe25d9c5f16f3e1c520ea58355fa7df",
+    "/user.html": "356c564f9fe20261ec95c14561e3ffb502c1ad87",
+    "/user/index.html": "356c564f9fe20261ec95c14561e3ffb502c1ad87",
     "/ios-keyboard-login-fix.css": "5cb9394676de74c241757e74c99428e89667b7cb",
     "/ios-keyboard-login-fix.js": "37b7f6c9de2b0414b16dfe1fa52418739cda5b0e"
   },
