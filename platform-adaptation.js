@@ -12,10 +12,18 @@
     }
   }
 
-  function readMode() {
-    var saved = localStorage.getItem(PLATFORM_KEY);
-    if (saved === "iphone" || saved === "android") return saved;
-    return readConfig().iosMode === true ? "iphone" : "android";
+  function detectMode() {
+    var userAgent = navigator.userAgent || "";
+    var platform = navigator.userAgentData?.platform || navigator.platform || "";
+    var touchPoints = navigator.maxTouchPoints || 0;
+    var capacitorPlatform = window.Capacitor?.getPlatform?.();
+
+    if (capacitorPlatform === "ios") return "iphone";
+    if (capacitorPlatform === "android") return "android";
+    if (/iPhone|iPad|iPod/i.test(userAgent)) return "iphone";
+    if (/iOS/i.test(platform)) return "iphone";
+    if (/Mac/i.test(platform) && touchPoints > 1) return "iphone";
+    return "android";
   }
 
   function saveMode(mode) {
@@ -56,59 +64,26 @@
     });
   }
 
-  function updateToggle(row) {
-    var iphone = readMode() === "iphone";
-    var subtitle = row.querySelector(".platform-mode-sub");
-    var toggle = row.querySelector(".platform-toggle");
-    if (subtitle) subtitle.textContent = iphone ? "Activada · iPhone activo" : "Desactivada · Android activo";
-    if (toggle) {
-      toggle.classList.toggle("on", iphone);
-      toggle.setAttribute("aria-pressed", String(iphone));
-      toggle.setAttribute("aria-label", iphone ? "Desactivar versión iPhone" : "Activar versión iPhone");
-    }
-  }
-
-  function addPlatformControl() {
-    var account = document.querySelector("app-micuenta .content-area");
-    if (!account || account.querySelector(".platform-mode-row")) return;
-
-    var labels = account.querySelectorAll(".group-label");
-    var settingsLabel = Array.from(labels).find(function (label) {
-      return clean(label.textContent).toUpperCase() === "AJUSTES";
-    });
-    if (!settingsLabel) return;
-
-    var row = document.createElement("div");
-    row.className = "section-row platform-mode-row";
-    row.innerHTML = '<div class="section-icon platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"></rect><path d="M10.5 5h3M11 18.5h2"></path></svg></div><div class="section-text"><span class="section-title">Versión iPhone</span><span class="section-sub platform-mode-sub"></span></div><button type="button" class="toggle platform-toggle"><span class="toggle-dot"></span></button>';
-    settingsLabel.insertAdjacentElement("afterend", row);
-    updateToggle(row);
-
-    row.querySelector(".platform-toggle").addEventListener("click", function () {
-      saveMode(readMode() === "iphone" ? "android" : "iphone");
-      updateToggle(row);
-      updateReceipt();
+  function removeManualControls() {
+    document.querySelectorAll(".platform-mode-row").forEach(function (row) {
+      row.remove();
     });
   }
 
-  saveMode(readMode());
+  function syncDetectedMode() {
+    saveMode(detectMode());
+    removeManualControls();
+    updateReceipt();
+  }
+
+  syncDetectedMode();
   var observer = new MutationObserver(function () {
-    addPlatformControl();
+    removeManualControls();
     updateReceipt();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", function () {
-    addPlatformControl();
-    updateReceipt();
+    syncDetectedMode();
   });
-
-  document.addEventListener("click", function (event) {
-    if (!event.target.closest(".ios-toggle")) return;
-    setTimeout(function () {
-      var mode = readConfig().iosMode === true ? "iphone" : "android";
-      saveMode(mode);
-      var row = document.querySelector(".platform-mode-row");
-      if (row) updateToggle(row);
-    }, 0);
-  }, true);
+  window.addEventListener("pageshow", syncDetectedMode);
 })();

@@ -35,36 +35,6 @@
     return button;
   }
 
-  function createIosModeRow() {
-    var row = document.createElement('div');
-    row.className = 'classic-row classic-static-row';
-    row.innerHTML =
-      '<span class="classic-static-asset" style="background-image:url(\'/assets/configuracion-flash.svg\')"></span>' +
-      '<span class="classic-control-copy"><strong>Voucher estilo iPhone</strong><small>Cambia el diseño del comprobante</small></span>' +
-      '<button class="classic-switch" type="button" role="switch" aria-label="Voucher estilo iPhone"><i></i></button>';
-    var toggle = row.querySelector('.classic-switch');
-    var enabled = localStorage.getItem('app-platform-mode') === 'iphone' ||
-      (localStorage.getItem('app-platform-mode') !== 'android' && readBoolean('ios-mode', false));
-    function render(value) {
-      toggle.classList.toggle('on', value);
-      toggle.setAttribute('aria-checked', value ? 'true' : 'false');
-      toggle.setAttribute('aria-label', value ? 'Desactivar voucher estilo iPhone' : 'Activar voucher estilo iPhone');
-    }
-    toggle.addEventListener('click', function () {
-      enabled = !enabled;
-      localStorage.setItem('ios-mode', JSON.stringify(enabled));
-      localStorage.setItem('app-platform-mode', enabled ? 'iphone' : 'android');
-      var config = {};
-      try { config = JSON.parse(localStorage.getItem('ypfks-app-config') || '{}'); } catch (error) {}
-      config.iosMode = enabled;
-      localStorage.setItem('ypfks-app-config', JSON.stringify(config));
-      document.documentElement.setAttribute('data-platform', enabled ? 'iphone' : 'android');
-      render(enabled);
-    });
-    render(enabled);
-    return row;
-  }
-
   function prepareToolRow(button) {
     button.classList.add('classic-row', 'classic-tool-row');
     button.removeAttribute('style');
@@ -287,7 +257,6 @@
     paymentsList.appendChild(createStaticToolRow('Agregar QR', 'Escanea y guarda códigos QR', '/qrcontacto', assets + 'qr.svg', false));
 
     receiptsSection.querySelector('.classic-list').appendChild(createStaticToolRow('Editar voucher', 'Personaliza tus comprobantes', '/editable', assets + 'voucher.svg', false));
-    receiptsSection.querySelector('.classic-list').appendChild(createIosModeRow());
     preferencesSection.querySelector('.classic-list').appendChild(createStaticToolRow('Configuración de la app', 'Preferencias avanzadas', '/configuracion', '/assets/configuracion-flash.svg', false));
 
     var helpList = helpSection.querySelector('.classic-list');
