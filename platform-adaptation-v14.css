@@ -4,6 +4,22 @@ html[data-platform="android"] app-constancia #recibo-content {
   animation: android-voucher-rise 1.35s cubic-bezier(.16, 1, .3, 1) both !important;
 }
 
+/* Android: el teclado se superpone sin reducir ni comprimir la app.
+   La altura se captura antes de abrirlo y solo se bloquea mientras hay foco. */
+html[data-platform="android"].android-keyboard-open,
+html[data-platform="android"].android-keyboard-open body,
+html[data-platform="android"].android-keyboard-open app-root,
+html[data-platform="android"].android-keyboard-open app-login,
+html[data-platform="android"].android-keyboard-open app-login .auth-screen {
+  height: var(--android-screen-height, 100vh) !important;
+  min-height: var(--android-screen-height, 100vh) !important;
+}
+
+html[data-platform="android"].android-keyboard-open body,
+html[data-platform="android"].android-keyboard-open app-root {
+  overflow: hidden !important;
+}
+
 @keyframes android-voucher-rise {
   0% {
     opacity: 0;

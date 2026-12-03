@@ -3,6 +3,7 @@
 
   var CONFIG_KEY = "ypfks-app-config";
   var PLATFORM_KEY = "app-platform-mode";
+  var androidScreenHeight = 0;
 
   function readConfig() {
     try {
@@ -33,6 +34,62 @@
     localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
     localStorage.setItem("ios-mode", JSON.stringify(config.iosMode));
     document.documentElement.setAttribute("data-platform", mode);
+  }
+
+  function useAndroidOverlayKeyboard(mode) {
+    if (mode !== "android") return;
+
+    var viewport = document.querySelector('meta[name="viewport"]');
+    if (!viewport) return;
+
+    var content = viewport.getAttribute("content") || "width=device-width, initial-scale=1.0";
+    content = content.replace(/\s*,?\s*interactive-widget\s*=\s*[^,\s]+/gi, "");
+    viewport.setAttribute("content", content.replace(/\s*,\s*$/, "") + ", interactive-widget=overlays-content");
+  }
+
+  function captureAndroidScreenHeight(force) {
+    if (document.documentElement.getAttribute("data-platform") !== "android") return;
+    if (!force && document.documentElement.classList.contains("android-keyboard-open")) return;
+
+    var height = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+    if (!height) return;
+
+    androidScreenHeight = height;
+    document.documentElement.style.setProperty("--android-screen-height", height + "px");
+  }
+
+  function installAndroidKeyboardLock() {
+    document.addEventListener("focusin", function (event) {
+      if (document.documentElement.getAttribute("data-platform") !== "android") return;
+      if (!event.target.matches("input, textarea, select, [contenteditable='true']")) return;
+
+      if (!androidScreenHeight) captureAndroidScreenHeight(true);
+      document.documentElement.classList.add("android-keyboard-open");
+    });
+
+    document.addEventListener("focusout", function () {
+      if (document.documentElement.getAttribute("data-platform") !== "android") return;
+
+      window.setTimeout(function () {
+        var focused = document.activeElement;
+        if (focused && focused.matches("input, textarea, select, [contenteditable='true']")) return;
+        document.documentElement.classList.remove("android-keyboard-open");
+        window.setTimeout(function () {
+          captureAndroidScreenHeight(true);
+        }, 300);
+      }, 80);
+    });
+
+    window.addEventListener("resize", function () {
+      captureAndroidScreenHeight(false);
+    });
+
+    window.addEventListener("orientationchange", function () {
+      document.documentElement.classList.remove("android-keyboard-open");
+      window.setTimeout(function () {
+        captureAndroidScreenHeight(true);
+      }, 350);
+    });
   }
 
   function clean(value) {
@@ -99,12 +156,16 @@
   }
 
   function syncDetectedMode() {
-    saveMode(detectMode());
+    var mode = detectMode();
+    saveMode(mode);
+    useAndroidOverlayKeyboard(mode);
+    captureAndroidScreenHeight(false);
     removeManualControls();
     updateReceipt();
     installAndroidCheckAnimation();
   }
 
+  installAndroidKeyboardLock();
   syncDetectedMode();
   var observer = new MutationObserver(function () {
     removeManualControls();
