@@ -1,0 +1,1 @@
+function o(t){return"/"}function e(){return{name:String(localStorage.getItem("titular")||"").trim(),phone:String(localStorage.getItem("tel")||"").replace(/\D/g,""),amount:String(localStorage.getItem("monto")??"").trim()}}function n(){let t=e();return t.name.length>=2&&/^\d{9}$/.test(t.phone)&&t.amount!==""&&!Number.isNaN(Number(t.amount))}export{o as a,n as b};

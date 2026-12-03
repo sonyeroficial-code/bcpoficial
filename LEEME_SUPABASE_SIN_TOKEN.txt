@@ -1,0 +1,27 @@
+FIREBASE PARA LA APP + SUPABASE SOLO PARA AUTOCOMPLETADO
+========================================================
+
+Firebase permanece sin cambios y sigue controlando el login, los usuarios y
+las demás funciones de la aplicación.
+
+Supabase se usa por separado para:
+- Guardar el nombre, celular y destino que alimentan el autocompletado global.
+- Guardar la relación entre un QR y ese contacto.
+- Recuperar esos datos desde cualquier app conectada a la misma base.
+
+Supabase NO pide ni valida el token del login de Firebase en esta versión.
+La aplicación envía únicamente la publishable key pública ya configurada.
+
+PASO ÚNICO EN SUPABASE
+1. Abre Supabase > Edge Functions > sonyer-global.
+2. Reemplaza el código de la función por ACTUALIZAR_sonyer-global.ts.
+3. Desactiva Verify JWT y pulsa Deploy.
+4. Conserva el secreto SONYER_SUPABASE_SECRET_KEY que ya utiliza la función.
+
+No pongas la secret key dentro del HTML. La publishable key puede estar en la
+app; la secret key debe permanecer únicamente en Supabase.
+
+La función solo permite cuatro acciones concretas: lookup, save-contact,
+lookup-qr y save-qr. También valida los datos y aplica límites básicos por
+instalación/IP para reducir abusos.
+

@@ -1,0 +1,60 @@
+BCP V3 - LISTO PARA ABRIR
+=========================
+
+El archivo index.html y ABRIR_AQUI.html ya están directamente en la carpeta
+principal. No están escondidos dentro de otra carpeta.
+
+MODO SIN INTERNET:
+En la pantalla de acceso, el botón principal muestra "Abrir sin internet".
+No es necesario rellenar vendedor, usuario ni contraseña. Este modo crea una
+sesión únicamente local y abre el inicio usando los archivos del ZIP.
+
+AUTOCOMPLETADO Y GUARDADO EN LA BASE:
+- Con una sesión Firebase iniciada, la búsqueda por celular consulta la misma
+  base configurada en la app Interbank.
+- «Agregar contacto» guarda nombre, celular y destino localmente y en la base.
+- «Agregar QR» guarda QR, nombre, celular opcional y destino localmente y en la base.
+- Si no hay internet, los datos quedan guardados en este dispositivo y la app
+  muestra que no se pudo completar la sincronización remota.
+- Se mantienen bloqueadas las demás APIs, WebSocket y telemetría no autorizadas.
+
+Contenido incluido:
+- HTML público de la aplicación.
+- CSS compilado.
+- JavaScript compilado y todos los módulos/chunks.
+- PNG, JPG, WEBP, SVG e iconos.
+- Fuentes WOFF, WOFF2 y TTF.
+- Animaciones y configuraciones JSON.
+- Manifest, service worker y archivos PWA.
+- Dependencias locales de Font Awesome y Google Fonts.
+
+Verificación:
+- Se conservaron únicamente los archivos usados por las pantallas, rutas,
+  instalación PWA, anuncios, comprobantes y funcionamiento sin internet.
+- Se eliminaron copias antiguas, imágenes y módulos sin referencias.
+- Se actualizó el manifiesto de caché con el módulo de sincronización.
+
+Carpeta principal:
+bcp-v3.vercel.app
+
+PARA ABRIRLA EN WINDOWS:
+1. Descomprime el ZIP completo.
+2. Haz doble clic en ABRIR_BCP_V3.bat.
+3. Se abrirá automáticamente en el navegador.
+
+También puedes abrir una terminal en esta carpeta y ejecutar:
+npm start
+
+Luego entra a:
+http://127.0.0.1:8080/user
+
+PARA SUBIRLA A VERCEL:
+Sube directamente la carpeta bcp-v3.vercel.app. Dentro ya se incluye el
+archivo vercel.json con las rutas necesarias.
+
+IMPORTANTE:
+Estos son todos los archivos públicos que recibe el navegador. El JavaScript
+está compilado/minificado porque así lo publicó la web. No se pueden recuperar
+desde una página pública los archivos fuente originales del proyecto, variables
+privadas del servidor, base de datos ni código backend que no se envía al
+navegador.

@@ -1,0 +1,1 @@
+import{D as n}from"./chunk-YOESPJLX.js";var g=(()=>{class e{constructor(){queueMicrotask(()=>{window.BCPLoginFlow&&window.BCPLoginFlow.showUser()})}static{this.\u0275fac=function(t){return new(t||e)}}static{this.\u0275cmp=n({type:e,selectors:[["app-login"]],standalone:!0,decls:0,vars:0,template:function(){}})}}return e})();export{g as LoginComponent};

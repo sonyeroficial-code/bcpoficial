@@ -1,0 +1,1 @@
+var n="";function A(){let t=globalThis.__APP_CONFIG__;return t&&typeof t=="object"?t:{}}function _(t,r){return typeof t=="string"&&t.trim()?t.trim():r}var o=_(A().API_BASE_URL,n),e=`${o}/v1/auth`,c=`${o}/v1/recovery`,p=`${o}/v1/gateway/post_data`,s=`${o}/v1/data`;export{o as a,e as b,c,p as d};
