@@ -1,0 +1,66 @@
+:root {
+  --login-height: 100dvh;
+  --login-blue: #002a8d;
+}
+
+html {
+  width: 100%;
+  height: 100%;
+  background: var(--login-blue) !important;
+  overscroll-behavior: none;
+}
+
+body {
+  width: 100%;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  overflow: hidden !important;
+  background: var(--login-blue) !important;
+}
+
+app-root,
+app-login {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+app-login .auth-screen {
+  display: flex !important;
+  flex-direction: column;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background: #fff !important;
+}
+
+/* Safari amplía la página si un input usa menos de 16 px. */
+app-login input,
+app-login textarea,
+app-login select {
+  font-size: 16px !important;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+app-login .auth-hero {
+  flex: 0 0 9.5vh;
+  height: 9.5vh !important;
+  background: linear-gradient(105deg, #0645b8, #002a8d 72%, #001d68) !important;
+}
+
+app-login .auth-card {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  background: #fff !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.ios-keyboard-open app-login .auth-card {
+  overscroll-behavior-y: contain;
+}
