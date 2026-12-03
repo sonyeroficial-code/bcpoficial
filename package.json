@@ -1,0 +1,9 @@
+{
+  "name": "bcp-v3-extraido",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Copia local ejecutable de los archivos públicos de BCP V3",
+  "scripts": {
+    "start": "node servidor.js"
+  }
+}
