@@ -66,18 +66,114 @@
       button.setAttribute('aria-checked', value ? 'true' : 'false');
     }
 
-    render(readBoolean(key, fallback));
+    function syncSmsSwitch() {
+      if (key !== 'localSms' || !window.__BCP_SMS) return;
+      var config = window.__BCP_SMS.loadConfig();
+      var allowed = !!config.apiKey && (!config.activationToken || Number(config.credits || 0) > 0);
+      button.disabled = !allowed;
+      button.classList.toggle('no-balance', !!config.apiKey && !allowed);
+      render(allowed && !!config.enabled);
+    }
+
+    var initial = readBoolean(key, fallback);
+    if (key === 'localSms' && window.__BCP_SMS) initial = !!window.__BCP_SMS.loadConfig().enabled;
+    render(initial);
+    syncSmsSwitch();
     button.addEventListener('click', function () {
       var value = !button.classList.contains('on');
       localStorage.setItem(key, JSON.stringify(value));
+      if (key === 'localSms' && window.__BCP_SMS) {
+        var config = window.__BCP_SMS.loadConfig();
+        config.enabled = value;
+        window.__BCP_SMS.saveConfig(config);
+        window.dispatchEvent(new CustomEvent('bcp-sms-config-changed', { detail: config }));
+      }
       render(value);
     });
+    if (key === 'localSms') window.addEventListener('bcp-sms-config-changed', syncSmsSwitch);
     return row;
   }
 
-  function openTokenEditor(title, subtitle, key, placeholder, onSaved) {
+  function formatTokenDate(value, short) {
+    var date = new Date(value || '');
+    if (isNaN(date.getTime())) return '';
+    if (short) return date.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' });
+    return date.toLocaleString('es-PE', {
+      day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function smsStoredToken() {
+    var stored = localStorage.getItem('token_sms') || '';
+    if (!stored && window.__BCP_SMS) {
+      var config = window.__BCP_SMS.loadConfig();
+      stored = config.activationToken || '';
+      if (stored) {
+        localStorage.setItem('token_sms', stored);
+        localStorage.setItem('token_sms_saved_at', config.activatedAt || new Date().toISOString());
+      }
+    }
+    return stored;
+  }
+
+  function openTelegramStore() {
+    window.open('https://t.me/bebote19', '_blank', 'noopener,noreferrer');
+  }
+
+  function tokenModalHost() {
+    var candidates = [
+      document.querySelector('app-configuracion .bienvenida-box'),
+      document.querySelector('app-configuracion'),
+      document.querySelector('#classic-tools-layout'),
+      document.querySelector('app-multiple'),
+      document.querySelector('app-root')
+    ];
+    for (var index = 0; index < candidates.length; index += 1) {
+      var candidate = candidates[index];
+      if (candidate && (!candidate.getClientRects || candidate.getClientRects().length)) return candidate;
+    }
+    return document.body;
+  }
+
+  function removeTokenModal(modal) {
+    if (!modal) return;
+    if (typeof modal.__removeTokenAdaptation === 'function') {
+      modal.__removeTokenAdaptation();
+      modal.__removeTokenAdaptation = null;
+    }
+    modal.remove();
+  }
+
+  function mountTokenModal(modal) {
+    var host = tokenModalHost();
+    host.appendChild(modal);
+
+    /* Configuracion mide su interfaz con 1vh/1vw. La ventana usa esos mismos
+       valores tomados del contenedor real, sin anchos fijos ni otra escala. */
+    function sync() {
+      if (!modal.isConnected) return;
+      var width = host.clientWidth || document.documentElement.clientWidth || window.innerWidth;
+      var height = host.clientHeight || document.documentElement.clientHeight || window.innerHeight;
+      if (!width || !height) return;
+      modal.style.setProperty('--token-screen-vw', (width / 100) + 'px');
+      modal.style.setProperty('--token-screen-vh', (height / 100) + 'px');
+    }
+
+    sync();
+    window.addEventListener('resize', sync);
+    window.addEventListener('orientationchange', sync);
+    var observer = window.ResizeObserver ? new ResizeObserver(sync) : null;
+    if (observer) observer.observe(host);
+    modal.__removeTokenAdaptation = function () {
+      window.removeEventListener('resize', sync);
+      window.removeEventListener('orientationchange', sync);
+      if (observer) observer.disconnect();
+    };
+  }
+
+  function openTokenEditor(title, subtitle, key, placeholder, onSaved, saveHandler, showBuy) {
     var previous = document.querySelector('.classic-token-modal');
-    if (previous) previous.remove();
+    if (previous) removeTokenModal(previous);
     var modal = document.createElement('div');
     modal.className = 'classic-token-modal';
     modal.innerHTML =
@@ -86,30 +182,128 @@
         '<span class="classic-token-kicker">Configuración</span>' +
         '<h3>' + title + '</h3>' +
         '<p>' + subtitle + '</p>' +
+        '<small class="classic-token-date"></small>' +
         '<label><span>Token</span><input type="text" autocomplete="off" placeholder="' + placeholder + '"></label>' +
         '<button class="classic-token-save" type="button">Guardar</button>' +
+        (showBuy ? '<button class="classic-token-buy" type="button">Comprar token</button>' : '') +
+        '<small class="classic-token-feedback" role="status"></small>' +
       '</section>';
-    document.body.appendChild(modal);
+    mountTokenModal(modal);
     var input = modal.querySelector('input');
     var save = modal.querySelector('.classic-token-save');
-    input.value = localStorage.getItem(key) || '';
+    var dateLine = modal.querySelector('.classic-token-date');
+    var feedback = modal.querySelector('.classic-token-feedback');
+    input.value = key === 'token_sms' ? smsStoredToken() : (localStorage.getItem(key) || '');
+    var previousDate = localStorage.getItem(key + '_saved_at');
+    dateLine.textContent = previousDate ? 'Agregado: ' + formatTokenDate(previousDate, false) : 'Todavía no fue agregado';
 
-    function close() { modal.remove(); }
-    function saveToken() {
+    function close() { removeTokenModal(modal); }
+    async function saveToken() {
       var value = input.value.trim();
-      if (value) localStorage.setItem(key, value);
-      else localStorage.removeItem(key);
-      if (onSaved) onSaved(Boolean(value));
-      close();
+      if (!value) {
+        feedback.textContent = 'Ingresa un token para continuar.';
+        feedback.dataset.kind = 'error';
+        return;
+      }
+      save.disabled = true;
+      save.textContent = saveHandler ? 'Validando…' : 'Guardando…';
+      feedback.textContent = '';
+      try {
+        if (saveHandler) await saveHandler(value);
+        var savedAt = localStorage.getItem(key + '_saved_at') || new Date().toISOString();
+        localStorage.setItem(key, value);
+        localStorage.setItem(key + '_saved_at', savedAt);
+        if (onSaved) onSaved(true, savedAt);
+        feedback.textContent = 'Token guardado correctamente.';
+        feedback.dataset.kind = 'ok';
+        setTimeout(close, 650);
+      } catch (error) {
+        feedback.textContent = error.message || 'No se pudo guardar el token.';
+        feedback.dataset.kind = 'error';
+      } finally {
+        save.disabled = false;
+        save.textContent = 'Guardar';
+      }
     }
 
     modal.addEventListener('click', function (event) { if (event.target === modal) close(); });
     modal.querySelector('.classic-token-close').addEventListener('click', close);
+    var buy = modal.querySelector('.classic-token-buy');
+    if (buy) buy.addEventListener('click', openTelegramStore);
     save.addEventListener('click', saveToken);
     input.addEventListener('keydown', function (event) {
       if (event.key === 'Enter') { event.preventDefault(); saveToken(); }
     });
     setTimeout(function () { input.focus(); }, 60);
+  }
+
+  async function activateSmsToken(value) {
+    if (!window.__BCP_SMS || typeof window.__BCP_SMS.activate !== 'function') {
+      throw new Error('El servicio SMS todavía no está disponible.');
+    }
+    return window.__BCP_SMS.activate(value);
+  }
+
+  function maskToken(value) {
+    var token = String(value || '');
+    if (token.length < 9) return token;
+    return token.slice(0, 4) + '••••••••' + token.slice(-4);
+  }
+
+  function openSmsTokenViewer() {
+    var previous = document.querySelector('.classic-token-modal');
+    if (previous) removeTokenModal(previous);
+    var config = window.__BCP_SMS ? window.__BCP_SMS.loadConfig() : {};
+    var needsToken = Number(config.credits || 0) <= 0;
+    var storedAt = localStorage.getItem('token_sms_saved_at') || config.activatedAt || '';
+    var modal = document.createElement('div');
+    modal.className = 'classic-token-modal';
+    modal.innerHTML =
+      '<section class="classic-token-sheet' + (needsToken ? ' classic-token-empty' : '') + '" role="dialog" aria-modal="true" aria-label="Token SMS">' +
+        '<button class="classic-token-close" type="button" aria-label="Cerrar">×</button>' +
+        '<span class="classic-token-kicker">Configuración</span>' +
+        '<h3>Token SMS</h3>' +
+        '<p>El token ya fue agregado y está protegido en este celular.</p>' +
+        '<div class="classic-token-protected"><small>Token protegido</small><strong>' + maskToken(smsStoredToken()) + '</strong></div>' +
+        '<div class="classic-token-details"><div><strong>' + Number(config.credits || 0) + '</strong><small>SMS disponibles</small></div>' +
+        '<div><strong>' + (storedAt ? formatTokenDate(storedAt, false) : 'Sin fecha') + '</strong><small>Fecha agregada</small></div></div>' +
+        '<button class="classic-token-save' + (needsToken ? ' classic-token-purchase' : '') + '" type="button">' + (needsToken ? 'Comprar token' : 'Cerrar') + '</button>' +
+        (needsToken ? '<button class="classic-token-delete" type="button">Borrar token</button>' : '') +
+      '</section>';
+    mountTokenModal(modal);
+    function close() { removeTokenModal(modal); }
+    modal.addEventListener('click', function (event) { if (event.target === modal) close(); });
+    modal.querySelector('.classic-token-close').addEventListener('click', close);
+    modal.querySelector('.classic-token-save').addEventListener('click', function () {
+      if (needsToken) openTelegramStore();
+      else close();
+    });
+    var remove = modal.querySelector('.classic-token-delete');
+    if (remove) {
+      var armed = false;
+      remove.addEventListener('click', function () {
+        if (!armed) {
+          armed = true;
+          remove.textContent = 'Confirmar borrado';
+          setTimeout(function () { if (remove.isConnected) { armed = false; remove.textContent = 'Borrar token'; } }, 3500);
+          return;
+        }
+        if (window.__BCP_SMS && window.__BCP_SMS.clearToken) window.__BCP_SMS.clearToken();
+        localStorage.removeItem('token_sms');
+        localStorage.removeItem('token_sms_saved_at');
+        localStorage.setItem('localSms', JSON.stringify(false));
+        close();
+      });
+    }
+  }
+
+  function openSmsTokenControl(onSaved) {
+    if (smsStoredToken()) {
+      openSmsTokenViewer();
+      return;
+    }
+    openTokenEditor('Token SMS', 'Código utilizado para los mensajes SMS', 'token_sms',
+      'Ingresa tu token SMS', onSaved || function () {}, activateSmsToken, true);
   }
 
   function createTokenRow(title, subtitle, key, placeholder, paths) {
@@ -123,14 +317,37 @@
       '</button>';
     var button = row.querySelector('.classic-token-summary');
     var state = row.querySelector('.classic-token-action b');
+    var description = row.querySelector('.classic-control-copy small');
 
-    function render(saved) { state.textContent = saved ? 'Configurado' : 'Agregar'; }
-    render(Boolean(localStorage.getItem(key)));
+    function render(saved, savedAt) {
+      state.textContent = saved ? (savedAt ? 'Agregado ' + formatTokenDate(savedAt, true) : 'Configurado') : 'Agregar';
+      if (key === 'token_sms') {
+        var config = window.__BCP_SMS ? window.__BCP_SMS.loadConfig() : {};
+        description.textContent = saved ? Number(config.credits || 0) + ' SMS disponibles · Token protegido' : subtitle;
+      }
+    }
+    var currentValue = key === 'token_sms' ? smsStoredToken() : localStorage.getItem(key);
+    render(Boolean(currentValue), localStorage.getItem(key + '_saved_at'));
     button.addEventListener('click', function () {
-      openTokenEditor(title, subtitle, key, placeholder, render);
+      if (key === 'token_sms') {
+        openSmsTokenControl(render);
+        return;
+      }
+      openTokenEditor(title, subtitle, key, placeholder, render, null);
     });
+    if (key === 'token_sms') {
+      window.addEventListener('bcp-sms-config-changed', function () {
+        render(Boolean(smsStoredToken()), localStorage.getItem('token_sms_saved_at'));
+      });
+    }
     return row;
   }
+
+  window.__BCP_CLASSIC_CONTROLS = Object.freeze({
+    openSmsToken: openSmsTokenControl,
+    openSmsInfo: openSmsTokenViewer,
+    smsToken: smsStoredToken
+  });
 
   function historyCount() {
     try {
