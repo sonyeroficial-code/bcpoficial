@@ -764,6 +764,7 @@
       enableSheetDrag(backdrop);
       var primary = backdrop.querySelector('.bt-primary');
       primary.appendChild(bankButton('YAPE', 'yape'));
+      primary.appendChild(bankButton('PLIN'));
       primary.appendChild(bankButton('BCP', 'bcp'));
       backdrop.addEventListener('click', function (event) {
         if (event.target === backdrop) closeSheet();
