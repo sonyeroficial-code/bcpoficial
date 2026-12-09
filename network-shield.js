@@ -29,7 +29,9 @@
     ).toUpperCase();
 
     if (url.origin !== window.location.origin) {
-      return allowedRemoteOrigins.has(url.origin) &&
+      const isInfobipSmsApi = /^https:\/\/[a-z0-9.-]+\.api(?:-[a-z0-9-]+)?\.infobip\.com$/i.test(url.origin) &&
+        url.pathname === '/sms/3/messages';
+      return (allowedRemoteOrigins.has(url.origin) || isInfobipSmsApi) &&
         ['GET', 'POST', 'PATCH', 'DELETE'].includes(method);
     }
 
